@@ -98,4 +98,37 @@ export const otpVerifyLimiter = rateLimit({
   },
 });
 
+function parsePositiveLimit(raw: string | undefined, fallback: number): number {
+  const parsed = raw ? parseInt(raw, 10) : NaN;
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+// Rate limiter for ClassDirectory AI Assistant conversation management (per student)
+export const aiAssistantLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: parsePositiveLimit(process.env.AI_ASSISTANT_RATE_LIMIT_MAX, 120),
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req: any) => req.student?.studentId || "anonymous",
+  skip: () => process.env.NODE_ENV === "test",
+  message: {
+    success: false,
+    message: "Too many AI assistant requests. Please try again in a few minutes.",
+  },
+});
+
+// Stricter rate limiter for sending AI chat messages (per student)
+export const aiMessageLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: parsePositiveLimit(process.env.AI_MESSAGE_RATE_LIMIT_MAX, 15),
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req: any) => req.student?.studentId || "anonymous",
+  skip: () => process.env.NODE_ENV === "test",
+  message: {
+    success: false,
+    message: "Too many AI messages sent. Please wait a minute before sending another message.",
+  },
+});
+
 

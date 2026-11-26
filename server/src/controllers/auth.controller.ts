@@ -35,7 +35,7 @@ export async function login(req: Request, res: Response, next: NextFunction) {
       message: "Login successful",
       data: {
         token,
-        admin: { id: admin.id, email: admin.email, name: admin.name },
+        admin: { id: admin.id, email: admin.email, name: admin.name, role: admin.role },
       },
     });
   } catch (err) {
@@ -48,7 +48,7 @@ export async function me(req: Request, res: Response, next: NextFunction) {
     const adminId = (req as any).admin?.adminId;
     const admin = await prisma.admin.findUnique({
       where: { id: adminId },
-      select: { id: true, email: true, name: true, createdAt: true },
+      select: { id: true, email: true, name: true, role: true, createdAt: true },
     });
     if (!admin) throw new HttpError(404, "Admin not found");
     res.json({ success: true, data: admin });

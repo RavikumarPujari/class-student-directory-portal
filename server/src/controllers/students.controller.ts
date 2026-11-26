@@ -292,6 +292,8 @@ export async function clearAllStudents(req: Request, res: Response, next: NextFu
     const count = await prisma.$transaction(async (tx) => {
       await tx.teamMessage.deleteMany({});
       await tx.teamAIMessage.deleteMany({});
+      await tx.aIMessage.deleteMany({});
+      await tx.aIConversation.deleteMany({});
       await tx.notification.deleteMany({});
       await tx.teamInvitation.deleteMany({});
       await tx.teamMember.deleteMany({});

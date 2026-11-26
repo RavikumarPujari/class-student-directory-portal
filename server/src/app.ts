@@ -15,6 +15,7 @@ import teamInvitationsRoutes from "./routes/teamInvitations.routes";
 import notificationsRoutes from "./routes/notifications.routes";
 import adminTeamsRoutes from "./routes/adminTeams.routes";
 import governmentRoutes from "./routes/government.routes";
+import assistantRoutes from "./routes/assistant.routes";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import { apiLimiter } from "./middleware/rateLimiter";
 
@@ -54,6 +55,7 @@ app.use("/api/team-invitations", teamInvitationsRoutes);
 app.use("/api/notifications", notificationsRoutes);
 app.use("/api/admin/teams", adminTeamsRoutes);
 app.use("/api/government", governmentRoutes);
+app.use("/api/ai", assistantRoutes);
 
 // --- 404 + error handling (must be last) ---
 app.use(notFoundHandler);

@@ -11,7 +11,8 @@ import {
   GraduationCap,
   X,
   LogIn,
-  Globe
+  Globe,
+  Sparkles
 } from "lucide-react";
 import { useStudentAuth } from "@/hooks/useStudentAuth";
 import { teamsService } from "@/services/teams.service";
@@ -102,6 +103,11 @@ export function PortalSidebar({
       label: "Invitations",
       icon: Mail,
       badge: pendingInvitesCount > 0 ? pendingInvitesCount : undefined,
+    },
+    {
+      to: "/student/assistant",
+      label: "AI Assistant",
+      icon: Sparkles,
     },
     {
       to: "/student/settings",

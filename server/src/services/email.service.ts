@@ -662,5 +662,344 @@ export async function sendOtpEmail({
   }
 }
 
+export function formatLoginDateTimeIST(date: Date = new Date()): string {
+  const formatted = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  }).format(date);
+  return `${formatted} IST`;
+}
+
+export function getDashboardUrl(): string {
+  const explicit = process.env.APP_BASE_URL?.trim();
+  if (explicit) {
+    return `${explicit.replace(/\/+$/, "")}/dashboard`;
+  }
+  const clientOrigin = process.env.CLIENT_ORIGIN?.trim();
+  if (clientOrigin && !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(clientOrigin)) {
+    return `${clientOrigin.replace(/\/+$/, "")}/dashboard`;
+  }
+  return "https://class-student-directory-portal.vercel.app/dashboard";
+}
+
+export function buildLoginNotificationPlainText({
+  studentName,
+  studentEmail,
+  loginDateTime,
+  dashboardUrl,
+}: {
+  studentName: string;
+  studentEmail: string;
+  loginDateTime: string;
+  dashboardUrl: string;
+}): string {
+  const safeName = studentName || "Student";
+  return [
+    `Hi ${safeName}! 👋`,
+    "",
+    "Welcome back! Your ClassDirectory login was successful.",
+    "",
+    "Your learning community is ready! Connect with classmates, explore teams, share ideas, and grow together. 🚀",
+    "",
+    "Your Login Details",
+    `- Account: ${studentEmail}`,
+    `- Date & Time: ${loginDateTime}`,
+    "- Status: Successful",
+    "",
+    `Go to Dashboard: ${dashboardUrl}`,
+    "",
+    "🔐 Security Reminder",
+    "If you didn't log in, please change your password immediately and contact the administrator.",
+    "",
+    "Keep learning, collaborating, and growing!",
+    "",
+    "Best regards,",
+    "Team ClassDirectory 🎓",
+    "",
+    "Team ClassDirectory – Connect • Collaborate • Grow",
+  ].join("\n");
+}
+
+export function buildLoginNotificationHtml({
+  studentName,
+  studentEmail,
+  loginDateTime,
+  dashboardUrl,
+}: {
+  studentName: string;
+  studentEmail: string;
+  loginDateTime: string;
+  dashboardUrl: string;
+}): string {
+  const safeStudentName = escapeHtml(studentName || "Student");
+  const safeStudentEmail = escapeHtml(studentEmail);
+  const safeLoginDateTime = escapeHtml(loginDateTime);
+  const safeDashboardUrl = escapeHtml(dashboardUrl);
+  const currentYear = new Date().getFullYear();
+
+  return `<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <meta name="supported-color-schemes" content="light" />
+  <title>Welcome Back to ClassDirectory! 🎓</title>
+  <style type="text/css">
+    body {
+      margin: 0;
+      padding: 0;
+      -webkit-text-size-adjust: 100%;
+      -ms-text-size-adjust: 100%;
+      background-color: #f1f5f9;
+    }
+    table {
+      border-collapse: collapse;
+      mso-table-lspace: 0pt;
+      mso-table-rspace: 0pt;
+    }
+    @media only screen and (max-width: 620px) {
+      .email-wrapper {
+        padding: 16px 10px !important;
+      }
+      .email-card {
+        width: 100% !important;
+        border-radius: 14px !important;
+      }
+      .header-content {
+        padding: 28px 20px 24px !important;
+      }
+      .body-content {
+        padding: 24px 18px !important;
+      }
+      .cta-button {
+        width: 100% !important;
+        display: block !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        text-align: center !important;
+        box-sizing: border-box !important;
+      }
+      .footer-content {
+        padding: 20px 18px !important;
+      }
+    }
+  </style>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <!-- Inbox Preheader -->
+  <div style="display: none; font-size: 1px; color: #f1f5f9; line-height: 1px; max-height: 0px; max-width: 0px; opacity: 0; overflow: hidden; mso-hide: all;">
+    Hi ${safeStudentName}! Your ClassDirectory login was successful on ${safeLoginDateTime}.
+  </div>
+
+  <table border="0" cellpadding="0" cellspacing="0" width="100%" role="presentation" style="background-color: #f1f5f9;">
+    <tr>
+      <td align="center" class="email-wrapper" style="padding: 36px 16px;">
+        <!-- Main White Card -->
+        <table border="0" cellpadding="0" cellspacing="0" width="100%" class="email-card" role="presentation" style="max-width: 600px; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.06); border-collapse: separate;">
+
+          <!-- Navy Blue to Bright Blue Gradient Header -->
+          <tr>
+            <td class="header-content" style="background: linear-gradient(135deg, #0b132b 0%, #1e3a8a 55%, #2563eb 100%); background-color: #0b132b; padding: 34px 36px 30px; text-align: left;">
+              <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="margin-bottom: 18px;">
+                <tr>
+                  <td style="background-color: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 999px; padding: 6px 14px;">
+                    <span style="color: #ffffff; font-size: 12px; font-weight: 700; letter-spacing: 0.6px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                      🎓 ClassDirectory
+                    </span>
+                  </td>
+                </tr>
+              </table>
+
+              <h1 style="margin: 0 0 8px 0; color: #ffffff; font-size: 25px; font-weight: 800; line-height: 32px; letter-spacing: -0.4px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                Welcome Back to ClassDirectory!
+              </h1>
+              <p style="margin: 0; color: #dbeafe; font-size: 14px; line-height: 22px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                Student Portal Login Confirmation
+              </p>
+            </td>
+          </tr>
+
+          <!-- Body Content -->
+          <tr>
+            <td class="body-content" style="padding: 32px 36px 28px; background-color: #ffffff;">
+
+              <!-- Green Login Successful Status Indicator -->
+              <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="margin-bottom: 22px;">
+                <tr>
+                  <td style="background-color: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 999px; padding: 6px 14px;">
+                    <span style="color: #047857; font-size: 12px; font-weight: 700; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                      ● Login Successful
+                    </span>
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin: 0 0 14px 0; font-size: 17px; font-weight: 700; line-height: 25px; color: #0f172a; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                Hi ${safeStudentName}! 👋
+              </p>
+
+              <p style="margin: 0 0 14px 0; font-size: 15px; line-height: 24px; color: #334155; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                Welcome back! Your ClassDirectory login was successful.
+              </p>
+
+              <p style="margin: 0 0 24px 0; font-size: 15px; line-height: 24px; color: #475569; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                Your learning community is ready! Connect with classmates, explore teams, share ideas, and grow together. 🚀
+              </p>
+
+              <!-- Login Details Card -->
+              <table border="0" cellpadding="0" cellspacing="0" width="100%" role="presentation" style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 26px; border-collapse: separate;">
+                <tr>
+                  <td style="padding: 20px 22px;">
+                    <p style="margin: 0 0 14px 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #1e3a8a; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                      Your Login Details
+                    </p>
+                    <table border="0" cellpadding="0" cellspacing="0" width="100%" role="presentation">
+                      <tr>
+                        <td style="padding: 6px 0; font-size: 13px; color: #64748b; width: 110px; vertical-align: top; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                          Account
+                        </td>
+                        <td style="padding: 6px 0; font-size: 13px; font-weight: 600; color: #0f172a; word-break: break-word; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                          ${safeStudentEmail}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding: 6px 0; font-size: 13px; color: #64748b; width: 110px; vertical-align: top; border-top: 1px solid #e2e8f0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                          Date &amp; Time
+                        </td>
+                        <td style="padding: 6px 0; font-size: 13px; font-weight: 600; color: #0f172a; border-top: 1px solid #e2e8f0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                          ${safeLoginDateTime}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding: 6px 0; font-size: 13px; color: #64748b; width: 110px; vertical-align: top; border-top: 1px solid #e2e8f0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                          Status
+                        </td>
+                        <td style="padding: 6px 0; font-size: 13px; font-weight: 700; color: #047857; border-top: 1px solid #e2e8f0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                          Successful
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Go to Dashboard Button -->
+              <table border="0" cellpadding="0" cellspacing="0" width="100%" role="presentation" style="margin-bottom: 26px;">
+                <tr>
+                  <td align="center">
+                    <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="margin: 0 auto;">
+                      <tr>
+                        <td align="center" style="border-radius: 10px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); background-color: #2563eb; box-shadow: 0 6px 16px -2px rgba(37, 99, 235, 0.35);">
+                          <a href="${safeDashboardUrl}" class="cta-button" target="_blank" rel="noopener noreferrer" style="display: inline-block; padding: 14px 32px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 15px; font-weight: 700; color: #ffffff; text-decoration: none; border-radius: 10px; letter-spacing: 0.2px;">
+                            Go to Dashboard &rarr;
+                          </a>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Security Reminder -->
+              <table border="0" cellpadding="0" cellspacing="0" width="100%" role="presentation" style="background-color: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; margin-bottom: 24px; border-collapse: separate;">
+                <tr>
+                  <td style="padding: 14px 16px;">
+                    <p style="margin: 0 0 4px 0; font-size: 13px; font-weight: 700; color: #92400e; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                      🔐 Security Reminder
+                    </p>
+                    <p style="margin: 0; font-size: 13px; line-height: 20px; color: #78350f; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                      If you didn&apos;t log in, please change your password immediately and contact the administrator.
+                    </p>
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin: 0 0 14px 0; font-size: 14px; line-height: 22px; color: #475569; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                Keep learning, collaborating, and growing!
+              </p>
+
+              <p style="margin: 0; font-size: 14px; line-height: 22px; color: #334155; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                Best regards,<br />
+                <strong style="color: #0f172a;">Team ClassDirectory 🎓</strong>
+              </p>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td class="footer-content" style="background-color: #f8fafc; border-top: 1px solid #e2e8f0; padding: 22px 36px; text-align: center;">
+              <p style="margin: 0 0 6px 0; font-size: 13px; font-weight: 700; color: #1e3a8a; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                Team ClassDirectory &ndash; Connect &bull; Collaborate &bull; Grow
+              </p>
+              <p style="margin: 0; font-size: 11px; color: #94a3b8; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                &copy; ${currentYear} ClassDirectory. Automated login security notification.
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
+export async function sendLoginNotificationEmail({
+  toEmail,
+  studentName,
+  loginTime = new Date(),
+}: {
+  toEmail: string;
+  studentName: string;
+  loginTime?: Date;
+}): Promise<boolean> {
+  const transporter = getTransporter();
+  const from = process.env.SMTP_FROM || "Class Student Directory <noreply@studentportal.com>";
+
+  if (!transporter) {
+    console.warn("[EmailService] Login notification skipped: SMTP credentials are not configured.");
+    return false;
+  }
+
+  const loginDateTime = formatLoginDateTimeIST(loginTime);
+  const dashboardUrl = getDashboardUrl();
+
+  const html = buildLoginNotificationHtml({
+    studentName,
+    studentEmail: toEmail,
+    loginDateTime,
+    dashboardUrl,
+  });
+
+  const text = buildLoginNotificationPlainText({
+    studentName,
+    studentEmail: toEmail,
+    loginDateTime,
+    dashboardUrl,
+  });
+
+  try {
+    const info = await transporter.sendMail({
+      from,
+      to: toEmail,
+      subject: "Welcome Back to ClassDirectory! 🎓",
+      text,
+      html,
+    });
+    console.log(`[EmailService] Login notification email dispatched. Message ID: ${info.messageId}`);
+    return true;
+  } catch (err: any) {
+    console.error("[EmailService] Login notification delivery failed:", err?.message || "Unknown SMTP error");
+    return false;
+  }
+}
+
 
 

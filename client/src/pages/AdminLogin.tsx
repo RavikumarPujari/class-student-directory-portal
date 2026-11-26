@@ -22,9 +22,9 @@ export function AdminLogin() {
     e.preventDefault();
     setLoading(true);
     try {
-      await login(email, password);
+      const adminData = await login(email, password);
       toast({ title: "Welcome back!", description: "Login successful.", variant: "success" });
-      navigate("/admin/dashboard");
+      navigate(adminData.role === "government" ? "/government/dashboard" : "/admin/dashboard");
     } catch (err) {
       toast({ title: "Login failed", description: getErrorMessage(err), variant: "destructive" });
     } finally {

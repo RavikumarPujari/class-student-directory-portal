@@ -26,6 +26,7 @@ const MyTeam = lazy(() => import("@/pages/MyTeam").then(m => ({ default: m.MyTea
 const TeamWorkspace = lazy(() => import("@/pages/TeamWorkspace").then(m => ({ default: m.TeamWorkspace })));
 const MyInvitations = lazy(() => import("@/pages/MyInvitations").then(m => ({ default: m.MyInvitations })));
 const TeamsDirectory = lazy(() => import("@/pages/TeamsDirectory").then(m => ({ default: m.TeamsDirectory })));
+const AIAssistant = lazy(() => import("@/pages/AIAssistant").then(m => ({ default: m.AIAssistant })));
 const NotFound = lazy(() => import("@/pages/NotFound").then(m => ({ default: m.NotFound })));
 
 function LoadingFallback() {
@@ -71,6 +72,7 @@ export default function App() {
                 <Route path="/student/teams/me" element={<MyTeam />} />
                 <Route path="/student/teams/:teamId" element={<TeamWorkspace />} />
                 <Route path="/student/invitations" element={<MyInvitations />} />
+                <Route path="/student/assistant" element={<AIAssistant />} />
                 <Route path="/student/settings" element={<Settings />} />
               </Route>
 

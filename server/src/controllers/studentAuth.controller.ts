@@ -4,6 +4,7 @@ import { prisma } from "../config/prisma";
 import { HttpError } from "../middleware/errorHandler";
 import { signToken } from "../utils/jwt";
 import { AuthenticatedRequest } from "../middleware/auth.middleware";
+import { sendLoginNotificationEmail } from "../services/email.service";
 
 // POST /api/students/auth/login — student login
 export async function loginStudent(req: Request, res: Response, next: NextFunction) {
@@ -45,6 +46,15 @@ const student = await prisma.student.findUnique({
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       maxAge: 24 * 60 * 60 * 1000 // 1 day
+    });
+
+    // Fire-and-forget login notification so SMTP latency or failure never blocks or fails login.
+    void sendLoginNotificationEmail({
+      toEmail: student.email,
+      studentName: student.name,
+      loginTime: new Date(),
+    }).catch((err) => {
+      console.error("Failed to trigger login notification email:", err?.message || "Unknown error");
     });
 
     res.json({ success: true, message: "Login successful", token });

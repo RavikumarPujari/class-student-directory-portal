@@ -5,7 +5,7 @@ import { loginAdmin, logoutAdmin } from "@/services/auth.service";
 interface AuthContextValue {
  admin: Admin | null;
  isAuthenticated: boolean;
- login: (email: string, password: string) => Promise<void>;
+ login: (email: string, password: string) => Promise<Admin>;
  logout: () => void;
 }
 
@@ -28,11 +28,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
  localStorage.setItem("admin_token", token);
  localStorage.setItem("admin_info", JSON.stringify(adminData));
  setAdmin(adminData);
+ return adminData;
  }, []);
 
  const logout = useCallback(() => {
  localStorage.removeItem("admin_token");
  localStorage.removeItem("admin_info");
+ logoutAdmin().catch(() => {});
  setAdmin(null);
  }, []);
 
